@@ -11,7 +11,7 @@ if(CONFIG_BOOT_USE_TINYCRYPT
     zephyr_library()
 
     zephyr_library_sources(
-        mcuboot_ecc_signature_verify.c
+        mcuboot_ecc_signature_verify.c 
     )
 
     zephyr_link_libraries(
