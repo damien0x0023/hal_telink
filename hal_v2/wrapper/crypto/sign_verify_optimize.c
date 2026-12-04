@@ -34,6 +34,10 @@
 #include <zephyr/irq.h>
 #include <zephyr/sys/printk.h>      /* 调试打印 */
 
+/* MCUboot 的 32K watchdog 在 1.9 MB Matter+Zigbee 镜像上会在并行验签期间超时；
+ * 主循环里周期喂狗，避免验签被复位打断。 */
+extern void wd_32k_feed(void);
+
 
 unsigned int mspi_reg_data_lane = FLASH_DREAD_CMD;//single lane
 //dma 方式
@@ -1061,6 +1065,8 @@ _attribute_ram_code_sec_noinline_ unsigned int sign_verify_parallel(unsigned int
     g_debug++;
     /* 主循环：DMA / HASH / PKE 三个状态机并行推进 */
     while (1) {
+                /* 大镜像（Matter+Zigbee）验签时间可能超过 32K watchdog 上限 */
+                wd_32k_feed();
                 if(hash_task.active ==0){
                 	 dma_async_step(&dma_asy, buf_state);                     /* 1. DMA 读 flash */
                 }
